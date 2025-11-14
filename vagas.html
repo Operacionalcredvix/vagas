@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub comercial - Gente e gestão | CREDVIX</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração da Fonte Montserrat -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Estilo para o "Tambor de Vagas" */
+        .drum-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .drum-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Cabeçalho Principal (Laranja, Cor de Destaque) -->
+    <header class="bg-orange-700 shadow-xl p-4 sticky top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center flex-wrap">
+            <div class="flex flex-col md:flex-row items-baseline">
+                <h1 class="text-3xl font-extrabold text-white tracking-wider">
+                    <span class="text-indigo-200">Hub comercial</span> - Gente e Gestão
+                </h1>
+                <!-- Logo CREDVIX (Simulado em texto) -->
+                <p class="text-lg font-black ml-0 md:ml-4 mt-1 text-white opacity-90 border-l pl-2 border-white/50">CREDVIX</p>
+            </div>
+            <button id="open-modal-btn"
+                    class="mt-3 md:mt-0 bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 px-4 rounded-lg transition duration-300 shadow-md transform hover:scale-105">
+                + Adicionar Nova Vaga
+            </button>
+        </div>
+    </header>
+
+    <!-- Container Principal -->
+    <main class="container mx-auto p-4 flex-grow">
+        
+        <!-- Navegação por Abas -->
+        <div class="flex border-b border-gray-200 mb-6">
+            <button id="tab-overview" data-tab="overview"
+                    class="tab-btn py-2 px-4 text-sm md:text-base font-bold text-white bg-orange-600 rounded-t-lg transition duration-300">
+                Visão Geral
+            </button>
+            <button id="tab-vagas" data-tab="vagas"
+                    class="tab-btn py-2 px-4 text-sm md:text-base font-bold text-gray-500 hover:text-orange-600 hover:border-b-2 hover:border-orange-600 transition duration-300">
+                Vagas Abertas
+            </button>
+        </div>
+
+        <!-- Conteúdo da Aba: VISÃO GERAL -->
+        <div id="content-overview" class="tab-content">
+            <h2 class="text-3xl font-bold text-orange-800 mb-6">Indicadores de Contratação (KPIs)</h2>
+
+            <!-- Cards de KPIs -->
+            <div id="kpi-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Cards dinâmicos aqui -->
+            </div>
+            
+            <!-- Gerador de Análise de KPI IA -->
+            <div class="bg-indigo-50 p-6 rounded-xl shadow-inner mb-8">
+                <h2 class="text-2xl font-bold text-indigo-800 mb-4 flex items-center">
+                    Análise de Desempenho IA
+                </h2>
+                <p class="text-gray-600 mb-4">Gere um resumo e análise de alto nível dos KPIs atuais para auxiliar na estratégia de Recrutamento.</p>
+                
+                <div id="kpi-summary-output" class="p-4 bg-white border border-indigo-200 rounded-lg min-h-[50px] text-gray-800 whitespace-pre-wrap text-sm italic mb-4">
+                    Clique em "Gerar Análise" para obter um resumo.
+                </div>
+
+                <button type="button" id="generate-kpi-btn"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg text-sm transition duration-300 shadow-md flex items-center disabled:opacity-50">
+                    Gerar Análise e Recomendações 📊
+                </button>
+            </div>
+
+            <h2 class="text-3xl font-bold text-orange-800 mb-6">Tambor de Vagas por Coordenador</h2>
+
+            <!-- Tambor de Vagas -->
+            <div id="coordinator-drums" class="space-y-4">
+                <!-- Tambores de Coordenadores dinâmicos aqui -->
+            </div>
+        </div>
+
+        <!-- Conteúdo da Aba: VAGAS ABERTAS -->
+        <div id="content-vagas" class="tab-content hidden">
+            <h2 class="text-3xl font-bold text-orange-800 mb-6">Detalhamento das Vagas Abertas</h2>
+
+            <!-- Lista de Cards (Mobile) -->
+            <div id="vagas-list" class="space-y-4">
+                <div id="loading-message" class="text-center p-8 text-indigo-600 text-lg">Carregando dados...</div>
+            </div>
+
+            <!-- Estrutura de Tabela (Desktop View) -->
+            <div class="hidden md:block bg-white rounded-xl shadow-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-orange-100">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-orange-700 uppercase tracking-wider">Vaga</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-orange-700 uppercase tracking-wider">Loja</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-orange-700 uppercase tracking-wider">Coordenador</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-orange-700 uppercase tracking-wider">Orçados</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-orange-700 uppercase tracking-wider">Ativos</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-orange-700 uppercase tracking-wider">Qtd Vagas</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-orange-700 uppercase tracking-wider">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vagas-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Conteúdo dinâmico da tabela será inserido aqui -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Mensagem de lista vazia -->
+            <div id="empty-message" class="hidden text-center p-12 bg-indigo-50 rounded-xl mt-6">
+                <p class="text-indigo-700 text-xl font-medium">Nenhuma vaga cadastrada. Clique em "Adicionar Nova Vaga" para começar!</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal de Formulário (Oculto por padrão) -->
+    <div id="vaga-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl p-6">
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h3 id="modal-title" class="text-2xl font-bold text-orange-700">Adicionar Nova Vaga</h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+
+            <form id="vaga-form" class="space-y-4">
+                <input type="hidden" id="vaga-id">
+                <input type="hidden" id="coordenador-auto" name="coordenador">
+
+                <!-- NOVO CAMPO: SELECT DE LOJA OBRIGATÓRIO -->
+                <div>
+                    <label for="franquia-select" class="block text-sm font-medium text-gray-700">Loja (Franquia)</label>
+                    <select id="franquia-select" required 
+                           class="mt-1 block w-full rounded-lg border-gray-300 border p-3 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                        <option value="" disabled selected>Selecione a Loja...</option>
+                        <!-- Opções preenchidas dinamicamente pelo JS -->
+                    </select>
+                    
+                    <p id="coordenador-display" class="mt-1 text-xs text-gray-500">Coordenador responsável: <span id="coordenador-name" class="font-medium text-indigo-600">--</span></p>
+                </div>
+
+                <div>
+                    <label for="vaga-role" class="block text-sm font-medium text-gray-700">Cargo (Vaga)</label>
+                    <select id="vaga-role" required
+                            class="mt-1 block w-full rounded-lg border-gray-300 border p-3 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                        <option value="" disabled selected>Selecione o Cargo</option>
+                        <option value="Consultor">Consultor</option>
+                        <option value="Supervisor">Supervisor</option>
+                        <option value="Coordenador">Coordenador</option>
+                        <option value="Gerente">Gerente</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+
+                <!-- Campos Numéricos em Grid para Responsividade -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="orcados" class="block text-sm font-medium text-gray-700">Qtd. Orçados</label>
+                        <input type="number" id="orcados" min="0" required value="0"
+                               class="mt-1 block w-full rounded-lg border-gray-300 border p-3 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="ativos" class="block text-sm font-medium text-gray-700">Qtd. Ativos</label>
+                        <input type="number" id="ativos" min="0" required value="0"
+                               class="mt-1 block w-full rounded-lg border-gray-300 border p-3 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="qtd-vagas" class="block text-sm font-medium text-gray-700">Qtd. Vagas Abertas</label>
+                        <input type="number" id="qtd-vagas" min="1" required value="1"
+                               class="mt-1 block w-full rounded-lg border-gray-300 border p-3 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                    </div>
+                </div>
+
+                <!-- SEÇÃO DO GERADOR LLM (BRIEFING) -->
+                <div id="llm-section" class="pt-4 border-t border-gray-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="text-lg font-semibold text-indigo-700">Gerador de Briefing IA</h4>
+                        <button type="button" id="generate-briefing-btn"
+                                class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-1 px-3 rounded-full text-sm transition duration-300 flex items-center shadow-md disabled:opacity-50"
+                                disabled>
+                            Gerar Briefing ✨
+                        </button>
+                    </div>
+
+                    <p id="briefing-status" class="text-sm text-gray-500 mb-2 hidden"></p>
+                    
+                    <div id="briefing-output" class="p-3 bg-gray-50 border border-gray-300 rounded-lg min-h-[100px] text-gray-800 whitespace-pre-wrap text-sm italic">
+                        O briefing da vaga será gerado aqui. Certifique-se de preencher o Cargo e a Loja antes de clicar no botão.
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-form-btn"
+                            class="mr-3 text-gray-500 hover:text-gray-700 font-medium py-2 px-4 rounded-lg transition duration-300">
+                        Cancelar
+                    </button>
+                    <!-- Botão de Ação Principal (Laranja) -->
+                    <button type="submit" id="save-form-btn"
+                            class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300 shadow-lg transform hover:scale-[1.02]">
+                        Salvar Vaga
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação (Oculto) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6">
+            <h3 class="text-xl font-bold text-orange-700 mb-4">Confirmar Exclusão</h3>
+            <p class="text-gray-600 mb-6">Tem certeza de que deseja excluir esta vaga?</p>
+            <div class="flex justify-end">
+                <button id="cancel-delete-btn" class="mr-3 text-gray-500 hover:text-gray-700 font-medium py-2 px-4 rounded-lg transition duration-300">
+                    Não, Manter
+                </button>
+                <button id="confirm-delete-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">
+                    Sim, Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Rodapé (Laranja) -->
+    <footer class="bg-orange-700 p-3 text-center text-sm text-white mt-8">
+        Hub comercial - Gente e Gestão
+    </footer>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, query, addDoc, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Variáveis globais fornecidas pelo ambiente
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // Instâncias do Firebase
+        let app, db, auth, userId = null;
+        const COLLECTION_PATH = `/artifacts/${appId}/public/data/vagas_abertas`;
+
+        // ------------------------------------------
+        // DADOS DE HIERARQUIA E LOJAS (CONFIGURAÇÃO)
+        // ------------------------------------------
+        
+        const COORDINATOR_HIERARCHY = {
+            'DAIELLY': [
+                'HELP! ES - LINHARES - CENTRO',
+                'HELP! ES - SÃO MATEUS - CENTRO',
+                'HELP! ES - NOVA VENÉCIA - CENTRO',
+                'HELP! ES - SERRA - PARQUE JACARAÍPE',
+            ],
+            'THIAGO': [
+                'HELP! ES - CARIACICA - CAMPO GRANDE',
+                'HELP! ES - CACHOEIRO DE ITAPEMIRIM - CENTRO',
+                'HELP! ES - VILA VELHA - CENTRO',
+                'HELP! BA - ITABUNA - CENTRO',
+                'HELP! DF - BRASÍLIA - TAGUATINGA',
+                'HELP! MG - IPATINGA - CENTRO',
+                'HELP! ES - CARIACICA - EXPEDITO GARCIA',
+                'HELP! MT - VÁRZEA GRANDE - CENTRO NORTE',
+                'HELP! ES - SERRA - LARANJEIRAS',
+            ],
+            'MARIELLEN': [
+                'HELP! BA - TEIXEIRA DE FREITAS - CENTRO',
+                'HELP! ES - GUARAPARI - CENTRO',
+                'HELP! MT - RONDONÓPOLIS - CENTRO',
+                'HELP! DF - BRASÍLIA - CEILÂNDIA SUL',
+                'HELP! MG - TEÓFILO OTONI - CENTRO',
+                'HELP! GO - ÁGUAS LINDAS DE GOIÁS',
+                'HELP! BA - PORTO SEGURO - CENTRO',
+                'HELP! MT - CUIABÁ - CENTRO-NORTE',
+                'HELP! ES - VITÓRIA - PRAIA DO CANTO',
+                'HELP! ES - ARACRUZ - CENTRO',
+                'HELP! ES - SERRA - LARANJEIRAS II',
+                'HELP! Online – Mesorregião Espírito-Santense',
+            ],
+            'MAYARA': [
+                'HELP! MT - CUIABÁ - PRAINHA',
+                'HELP! BA - EUNÁPOLIS - CENTRO',
+                'HELP! ES - VITÓRIA - JERÔNIMO MONTEIRO',
+            ],
+            'JOSIANE': [
+                'HELP! ES - COLATINA - CENTRO',
+                'CREDVIX ES - VILA VELHA',
+                'CREDVIX ES - GLÓRIA',
+                'CREDVIX ES - CARIACICA',
+            ]
+        };
+
+        const STORE_TO_COORDINATOR_MAP = {};
+        let uniqueStores = new Set();
+        for (const [coordinator, stores] of Object.entries(COORDINATOR_HIERARCHY)) {
+            stores.forEach(store => {
+                STORE_TO_COORDINATOR_MAP[store] = coordinator;
+                uniqueStores.add(store);
+            });
+        }
+        const SORTED_UNIQUE_STORES = Array.from(uniqueStores).sort();
+        
+        // ------------------------------------------
+
+        // Elementos do DOM
+        const vagasList = document.getElementById('vagas-list');
+        const vagasTableBody = document.getElementById('vagas-table-body');
+        const emptyMessage = document.getElementById('empty-message');
+        const loadingMessage = document.getElementById('loading-message');
+        const modal = document.getElementById('vaga-modal');
+        const form = document.getElementById('vaga-form');
+        const vagaIdInput = document.getElementById('vaga-id');
+        const modalTitle = document.getElementById('modal-title');
+        const confirmModal = document.getElementById('confirm-modal');
+
+        // Referência atualizada para o SELECT
+        const franquiaSelect = document.getElementById('franquia-select'); 
+        const coordenadorNameDisplay = document.getElementById('coordenador-name');
+        const coordenadorAutoInput = document.getElementById('coordenador-auto');
+        const vagaRoleSelect = document.getElementById('vaga-role');
+
+        const contentOverview = document.getElementById('content-overview');
+        const contentVagas = document.getElementById('content-vagas');
+        const kpiCardsContainer = document.getElementById('kpi-cards');
+        const coordinatorDrumsContainer = document.getElementById('coordinator-drums');
+
+        // LLM Elements (Briefing)
+        const generateBriefingBtn = document.getElementById('generate-briefing-btn');
+        const briefingStatus = document.getElementById('briefing-status');
+        const briefingOutput = document.getElementById('briefing-output');
+        
+        // LLM Elements (KPI Summary)
+        const generateKpiBtn = document.getElementById('generate-kpi-btn');
+        const kpiSummaryOutput = document.getElementById('kpi-summary-output');
+        let currentKpiData = null; // Para armazenar os dados de KPI mais recentes
+
+        let currentVagaIdToDelete = null;
+        let currentTab = 'overview';
+
+        // --- Configuração da API Gemini ---
+        const API_KEY = ""; // A chave API será fornecida em tempo de execução
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+
+        // --- Funções Auxiliares LLM ---
+        
+        // Função com backoff exponencial para retentar chamadas da API
+        const fetchWithRetry = async (url, options, maxRetries = 3) => {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    if (response.status === 429 && i < maxRetries - 1) { // 429 Too Many Requests
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+                    throw new Error(`API Error: ${response.statusText}`);
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        };
+
+        // Geração do Briefing de Vaga
+        const generateJobBriefing = async (role, store, openVagas) => {
+            if (!role || !store) {
+                briefingStatus.textContent = "Erro: Cargo e Loja são obrigatórios para gerar o briefing.";
+                briefingStatus.classList.remove('hidden');
+                return;
+            }
+
+            briefingStatus.textContent = "Gerando briefing motivacional... 🚀";
+            briefingStatus.classList.remove('hidden');
+            briefingOutput.innerHTML = `<span class="text-indigo-500 italic">Carregando...</span>`;
+            generateBriefingBtn.disabled = true;
+
+            const systemPrompt = "Você é um especialista em recrutamento e atração de talentos no setor comercial (crédito e serviços). Sua tarefa é criar um briefing interno de recrutamento em tom motivacional, focado em metas e ambição, e com no máximo 150 palavras.";
+            const userQuery = `Crie um briefing para a vaga de ${role} na loja ${store}. A loja tem ${openVagas} vagas em aberto. O briefing deve destacar o potencial de crescimento e a cultura de resultados da CREDVIX.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            
+            const apiUrlWithKey = `${API_URL}?key=${API_KEY}`;
+
+            try {
+                const result = await fetchWithRetry(apiUrlWithKey, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    briefingOutput.textContent = text;
+                    briefingStatus.textContent = "Briefing gerado com sucesso! Utilize-o para atrair talentos.";
+                } else {
+                    briefingOutput.textContent = "Não foi possível gerar o briefing. Tente novamente.";
+                    briefingStatus.textContent = "Erro na geração do briefing.";
+                }
+            } catch (e) {
+                console.error("Erro na chamada da API Gemini para Briefing:", e);
+                briefingOutput.textContent = "Ocorreu um erro ao conectar com a IA. Verifique sua conexão.";
+                briefingStatus.textContent = "Falha ao gerar o briefing.";
+            } finally {
+                generateBriefingBtn.disabled = false;
+            }
+        };
+        
+        // Geração do Resumo e Análise de KPI
+        const generateKpiSummary = async () => {
+            if (!currentKpiData) {
+                kpiSummaryOutput.textContent = "Erro: Dados de KPI não carregados.";
+                return;
+            }
+            
+            generateKpiBtn.disabled = true;
+            kpiSummaryOutput.innerHTML = `<span class="text-indigo-500 italic">Analisando dados e buscando melhores práticas... ⏳</span>`;
+
+            const { totalVagas, totalOrcados, totalAtivos, coordinatorVacancies } = currentKpiData;
+
+            // Formatação dos dados de Vagas por Coordenador
+            const coordinatorText = Object.entries(coordinatorVacancies)
+                .filter(([, count]) => count > 0)
+                .map(([name, count]) => `${name}: ${count} vagas`)
+                .join('; ');
+            
+            const systemPrompt = "Você é um consultor sênior de RH e Estratégia Comercial. Analise os dados fornecidos e gere um resumo de alto nível com no máximo 200 palavras. A análise deve identificar as áreas que precisam de mais foco (maior número de vagas abertas) e fornecer uma recomendação estratégica com base em melhores práticas de contratação e gestão de pipeline. Use um tom executivo e direto. Use as fontes da Google Search para fundamentar as melhores práticas de recrutamento no setor de crédito.";
+            
+            const userQuery = `Analise os seguintes KPIs de Recrutamento para o setor comercial (crédito e serviços) da CREDVIX:\n
+            - Vagas Abertas Totais: ${totalVagas}
+            - Candidatos Orçados (Pipeline Inicial): ${totalOrcados}
+            - Candidatos Ativos (Contratados/Finalizados): ${totalAtivos}
+            - Distribuição de Vagas por Coordenador: ${coordinatorText}. 
+            
+            Foque na identificação de gargalos (relação entre Orçados e Ativos) e na priorização de esforço por Coordenador.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }], // Usar grounding para buscar melhores práticas
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            
+            const apiUrlWithKey = `${API_URL}?key=${API_KEY}`;
+            
+            try {
+                const result = await fetchWithRetry(apiUrlWithKey, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    kpiSummaryOutput.textContent = text;
+                } else {
+                    kpiSummaryOutput.textContent = "Não foi possível gerar a análise. Tente novamente.";
+                }
+            } catch (e) {
+                console.error("Erro na chamada da API Gemini para Análise de KPI:", e);
+                kpiSummaryOutput.textContent = "Falha ao gerar a análise. Ocorreu um erro na comunicação com a IA.";
+            } finally {
+                generateKpiBtn.disabled = false;
+            }
+        };
+
+        
+        // Ativa o botão LLM se os campos essenciais estiverem preenchidos
+        const checkLlmButtonStatus = () => {
+            const role = vagaRoleSelect.value;
+            // Pega o valor do SELECT
+            const store = franquiaSelect.value;
+            const qtdVagas = parseInt(document.getElementById('qtd-vagas').value, 10) || 0;
+
+            if (role && store && qtdVagas > 0) {
+                generateBriefingBtn.disabled = false;
+            } else {
+                generateBriefingBtn.disabled = true;
+            }
+        };
+        
+        // Event listener para o botão LLM de Briefing
+        generateBriefingBtn.addEventListener('click', () => {
+            const role = vagaRoleSelect.value;
+            const store = franquiaSelect.value; // Pega o valor do SELECT
+            const qtdVagas = parseInt(document.getElementById('qtd-vagas').value, 10) || 1; // Pelo menos 1
+
+            generateJobBriefing(role, store, qtdVagas);
+        });
+        
+        // Event listener para o botão LLM de Análise de KPI
+        generateKpiBtn.addEventListener('click', generateKpiSummary);
+        
+        // Listener para os campos que ativam o botão LLM de Briefing
+        // O listener foi alterado de 'input' para 'change' no select
+        franquiaSelect.addEventListener('change', checkLlmButtonStatus);
+        vagaRoleSelect.addEventListener('change', checkLlmButtonStatus);
+        document.getElementById('qtd-vagas').addEventListener('input', checkLlmButtonStatus);
+
+        // --- Inicialização e Autenticação ---
+
+        const initializeFirebase = async () => {
+            try {
+                if (!firebaseConfig || Object.keys(firebaseConfig).length === 0) {
+                    console.error("Firebase config is missing or invalid.");
+                    vagasList.innerHTML = `<p class="text-red-500 p-4 text-center">Erro: Configuração do Firebase ausente. A lista de vagas não será persistente.</p>`;
+                    return;
+                }
+
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setLogLevel('debug');
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        setupRealtimeListener();
+                    } else {
+                        userId = null;
+                    }
+                    loadingMessage.classList.add('hidden');
+                });
+
+                // Inicializa o SELECT de franquias
+                populateFranquiaSelect();
+
+            } catch (e) {
+                console.error("Erro ao inicializar ou autenticar Firebase:", e);
+                loadingMessage.classList.add('hidden');
+                vagasList.innerHTML = `<p class="text-red-500 p-4 text-center">Erro ao conectar com o serviço de banco de dados.</p>`;
+            }
+        };
+
+        // --- Funções CRUD e Listener em Tempo Real ---
+
+        const setupRealtimeListener = () => {
+            if (!db || !userId) return;
+
+            const q = query(collection(db, COLLECTION_PATH));
+
+            onSnapshot(q, (snapshot) => {
+                const vagas = [];
+                let totalOrcados = 0;
+                let totalAtivos = 0;
+                let totalVagas = 0;
+                let coordinatorVacancies = {};
+
+                // Inicializa contadores de vagas por coordenador
+                Object.keys(COORDINATOR_HIERARCHY).forEach(c => coordinatorVacancies[c] = 0);
+
+                snapshot.forEach(doc => {
+                    const vaga = { id: doc.id, ...doc.data() };
+                    vagas.push(vaga);
+
+                    // Agregação de dados
+                    const qtdVagas = vaga.qtd_vagas || 0;
+                    totalOrcados += vaga.orcados || 0;
+                    totalAtivos += vaga.ativos || 0;
+                    totalVagas += qtdVagas;
+
+                    // Agregação por Coordenador
+                    if (vaga.coordenador && qtdVagas > 0) {
+                        // Garante que o coordenador exista no mapa
+                        if (coordinatorVacancies[vaga.coordenador] !== undefined) {
+                             coordinatorVacancies[vaga.coordenador] += qtdVagas;
+                        } 
+                    }
+                });
+                
+                // Renderiza ambas as abas
+                renderOverview({ totalVagas, totalOrcados, totalAtivos, coordinatorVacancies });
+                renderVagas(vagas);
+
+            }, (error) => {
+                console.error("Erro no listener em tempo real:", error);
+                vagasList.innerHTML = `<p class="text-red-500 p-4 text-center">Erro ao carregar vagas: ${error.message}</p>`;
+            });
+        };
+
+        // Adiciona ou Atualiza Vaga
+        const saveVaga = async (data, id = null) => {
+            if (!db || !userId) return console.error("Database não inicializado.");
+            try {
+                if (id) {
+                    const vagaRef = doc(db, COLLECTION_PATH, id);
+                    await setDoc(vagaRef, { ...data, updatedAt: serverTimestamp() }, { merge: true });
+                    console.log(`Vaga ${id} atualizada com sucesso.`);
+                } else {
+                    await addDoc(collection(db, COLLECTION_PATH), {
+                        ...data,
+                        createdAt: serverTimestamp(),
+                        createdBy: userId
+                    });
+                    console.log("Nova vaga adicionada com sucesso.");
+                }
+                closeModal();
+                // Após salvar, muda para a aba de visão geral
+                switchTab('overview');
+            } catch (e) {
+                console.error("Erro ao salvar vaga:", e);
+                console.error("Ocorreu um erro ao salvar a vaga.");
+            }
+        };
+
+        // Deleta Vaga
+        const deleteVaga = async (id) => {
+            if (!db || !userId) return console.error("Database não inicializado.");
+            try {
+                await deleteDoc(doc(db, COLLECTION_PATH, id));
+                console.log(`Vaga ${id} excluída com sucesso.`);
+                closeConfirmModal();
+            } catch (e) {
+                console.error("Erro ao excluir vaga:", e);
+                console.error("Ocorreu um erro ao excluir a vaga.");
+            }
+        };
+
+        // --- Funções de Renderização UI ---
+
+        const renderOverview = (data) => {
+            const { totalVagas, totalOrcados, totalAtivos, coordinatorVacancies } = data;
+            
+            // Armazena os dados de KPI mais recentes para a função de resumo
+            currentKpiData = data; 
+            
+            // 1. Renderiza Cards de KPI
+            kpiCardsContainer.innerHTML = `
+                ${createKpiCard('Vagas Abertas', totalVagas, 'bg-orange-600', 'text-orange-100')}
+                ${createKpiCard('Total Orçados', totalOrcados, 'bg-indigo-600', 'text-indigo-100')}
+                ${createKpiCard('Total Ativos', totalAtivos, 'bg-green-600', 'text-green-100')}
+            `;
+
+            // 2. Renderiza Tambor de Vagas por Coordenador
+            coordinatorDrumsContainer.innerHTML = '';
+            const totalCoordinatedVagas = Object.values(coordinatorVacancies).reduce((sum, current) => sum + current, 0);
+            
+            Object.entries(coordinatorVacancies).sort(([, a], [, b]) => b - a).forEach(([coordinator, count]) => {
+                // Cálculo da porcentagem para o "tambor"
+                const percentage = totalCoordinatedVagas > 0 ? ((count / totalCoordinatedVagas) * 100).toFixed(1) : 0;
+                
+                // Determina a cor com base no coordenador (simulação)
+                const colorMap = {
+                    'DAIELLY': 'bg-orange-500', 
+                    'THIAGO': 'bg-indigo-500',
+                    'MARIELLEN': 'bg-green-500',
+                    'MAYARA': 'bg-purple-500',
+                    'JOSIANE': 'bg-red-500', 
+                };
+                const colorClass = colorMap[coordinator] || 'bg-gray-400';
+
+                const drum = document.createElement('div');
+                drum.className = 'drum-container';
+                drum.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-full ${colorClass} text-white flex items-center justify-center text-lg font-bold">
+                            ${coordinator.charAt(0)}
+                        </div>
+                        <span class="font-bold text-gray-800">${coordinator}</span>
+                    </div>
+                    <div class="flex-1 ml-4 mr-6 h-4 bg-gray-200 rounded-full">
+                        <div class="drum-fill ${colorClass}" style="width: ${percentage}%;"></div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-extrabold text-orange-700">${count}</p>
+                        <p class="text-xs text-gray-500">${percentage}% do Total</p>
+                    </div>
+                `;
+                coordinatorDrumsContainer.appendChild(drum);
+            });
+            
+            // Se a análise ainda não foi gerada, exibe a mensagem padrão
+            if(kpiSummaryOutput.textContent.includes('Analisando dados') || kpiSummaryOutput.textContent.includes('Falha ao gerar')) {
+                 // Mantém o estado de carregamento ou erro
+            } else if (kpiSummaryOutput.textContent.includes('Não foi possível gerar') || kpiSummaryOutput.textContent.includes('Clique em "Gerar Análise"')) {
+                kpiSummaryOutput.textContent = 'Clique em "Gerar Análise" para obter um resumo.';
+            }
+
+        };
+
+        const createKpiCard = (title, value, bgColor, valueColor) => {
+            return `
+                <div class="p-6 rounded-xl shadow-lg ${bgColor} transform hover:scale-[1.02] transition duration-300">
+                    <p class="text-sm font-medium ${valueColor}">${title.toUpperCase()}</p>
+                    <p class="text-5xl font-extrabold text-white mt-2">${value}</p>
+                </div>
+            `;
+        };
+
+        const renderVagas = (vagas) => {
+            vagasList.innerHTML = ''; 
+            vagasTableBody.innerHTML = ''; 
+
+            if (vagas.length === 0) {
+                emptyMessage.classList.remove('hidden');
+                return;
+            }
+            emptyMessage.classList.add('hidden');
+
+            vagas.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+
+            vagas.forEach(vaga => {
+                const card = createVagaCard(vaga);
+                vagasList.appendChild(card);
+                
+                const row = createVagaTableRow(vaga);
+                vagasTableBody.appendChild(row);
+            });
+        };
+
+        // Cria o Card de Vaga (Mobile)
+        const createVagaCard = (vaga) => {
+            const card = document.createElement('div');
+            card.className = 'md:hidden bg-white p-4 rounded-xl shadow-md border-t-4 border-indigo-500';
+            card.innerHTML = `
+                <h3 class="text-lg font-bold text-orange-700 mb-2">${vaga.vaga_role} - ${vaga.franquia}</h3>
+                <p class="text-xs text-gray-500 mb-3">Coordenador: <span class="font-semibold text-indigo-700">${vaga.coordenador || 'N/A'}</span></p>
+                <div class="grid grid-cols-3 gap-2 text-sm text-gray-700">
+                    <p><strong>Orçados:</strong> <span class="text-indigo-600 font-medium">${vaga.orcados}</span></p>
+                    <p><strong>Ativos:</strong> <span class="text-indigo-600 font-medium">${vaga.ativos}</span></p>
+                    <p><strong>Vagas:</strong> <span class="text-orange-600 font-bold">${vaga.qtd_vagas}</span></p>
+                </div>
+                <div class="mt-4 flex space-x-2">
+                    <button data-id="${vaga.id}" data-vaga='${JSON.stringify(vaga)}' data-action="edit" class="edit-btn text-indigo-600 hover:text-indigo-800 font-semibold text-sm">Editar</button>
+                    <button data-id="${vaga.id}" data-action="delete" class="delete-btn text-red-600 hover:text-red-800 font-semibold text-sm">Excluir</button>
+                </div>
+            `;
+            return card;
+        };
+
+        // Cria a Linha da Tabela de Vaga (Desktop)
+        const createVagaTableRow = (vaga) => {
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-orange-50 transition duration-150';
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-orange-700">${vaga.vaga_role}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${vaga.franquia}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-indigo-700">${vaga.coordenador || 'N/A'}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-center text-indigo-600">${vaga.orcados}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-center text-indigo-600">${vaga.ativos}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-center font-bold text-orange-600">${vaga.qtd_vagas}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button data-id="${vaga.id}" data-vaga='${JSON.stringify(vaga)}' class="edit-btn text-indigo-600 hover:text-indigo-800 mr-3">Editar</button>
+                    <button data-id="${vaga.id}" class="delete-btn text-red-600 hover:text-red-800">Excluir</button>
+                </td>
+            `;
+            return row;
+        };
+
+        // --- Funções de Modal e Eventos ---
+
+        // Preenche o SELECT de Franquias
+        const populateFranquiaSelect = () => {
+            // Limpa as opções existentes, exceto a primeira (disabled/selected)
+            franquiaSelect.querySelectorAll('option:not(:disabled)').forEach(opt => opt.remove());
+            
+            SORTED_UNIQUE_STORES.forEach(store => {
+                const option = document.createElement('option');
+                option.value = store;
+                option.textContent = store;
+                franquiaSelect.appendChild(option);
+            });
+        };
+        
+        // Atualiza o display do coordenador com base no valor selecionado no SELECT
+        const updateCoordenadorDisplay = (selectedStore) => {
+            const coordinator = STORE_TO_COORDINATOR_MAP[selectedStore] || 'N/A';
+            coordenadorNameDisplay.textContent = coordinator;
+            coordenadorAutoInput.value = coordinator !== 'N/A' ? coordinator : '';
+        };
+
+        // Adiciona listener para a mudança no SELECT de loja
+        franquiaSelect.addEventListener('change', (e) => {
+            updateCoordenadorDisplay(e.target.value);
+            checkLlmButtonStatus(); // Adicionado para garantir que o LLM button seja checado após a seleção
+        });
+
+        const openModal = (vaga = null) => {
+            form.reset();
+            vagaIdInput.value = '';
+            
+            // Reset LLM Section (Briefing)
+            briefingStatus.classList.add('hidden');
+            briefingOutput.textContent = 'O briefing da vaga será gerado aqui. Certifique-se de preencher o Cargo e a Loja antes de clicar no botão.';
+            generateBriefingBtn.disabled = true;
+
+            if (vaga) {
+                // Modo Edição
+                modalTitle.textContent = 'Editar Vaga';
+                vagaIdInput.value = vaga.id;
+                vagaRoleSelect.value = vaga.vaga_role;
+                document.getElementById('orcados').value = vaga.orcados;
+                document.getElementById('ativos').value = vaga.ativos;
+                document.getElementById('qtd-vagas').value = vaga.qtd_vagas;
+                document.getElementById('save-form-btn').textContent = 'Atualizar Vaga';
+                
+                // Preenche o campo SELECT
+                franquiaSelect.value = vaga.franquia || '';
+                updateCoordenadorDisplay(vaga.franquia || '');
+
+            } else {
+                // Modo Adicionar
+                modalTitle.textContent = 'Adicionar Nova Vaga';
+                document.getElementById('save-form-btn').textContent = 'Salvar Vaga';
+                franquiaSelect.value = ''; // Reseta a seleção
+                updateCoordenadorDisplay(''); // Limpa o display do coordenador
+                // Define valores default (1 vaga, 0 ativos/orçados)
+                document.getElementById('orcados').value = 0;
+                document.getElementById('ativos').value = 0;
+                document.getElementById('qtd-vagas').value = 1;
+            }
+            // Check LLM button status based on initial/loaded values
+            checkLlmButtonStatus(); 
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        const openConfirmModal = (id) => {
+            currentVagaIdToDelete = id;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        };
+
+        const closeConfirmModal = () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            currentVagaIdToDelete = null;
+        };
+
+        // --- Lógica de Abas ---
+
+        const switchTab = (tabName) => {
+            currentTab = tabName;
+            
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-600', 'text-white');
+                btn.classList.add('text-gray-500', 'hover:text-orange-600');
+            });
+
+            if (tabName === 'overview') {
+                contentOverview.classList.remove('hidden');
+                document.getElementById('tab-overview').classList.add('bg-orange-600', 'text-white');
+                document.getElementById('tab-overview').classList.remove('text-gray-500', 'hover:text-orange-600');
+            } else if (tabName === 'vagas') {
+                contentVagas.classList.remove('hidden');
+                document.getElementById('tab-vagas').classList.add('bg-orange-600', 'text-white');
+                document.getElementById('tab-vagas').classList.remove('text-gray-500', 'hover:text-orange-600');
+            }
+        };
+
+        document.getElementById('tab-overview').addEventListener('click', () => switchTab('overview'));
+        document.getElementById('tab-vagas').addEventListener('click', () => switchTab('vagas'));
+
+
+        // Listener de Submissão do Formulário
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const id = vagaIdInput.value;
+            // Pega o valor do SELECT de loja
+            const selectedFranquia = franquiaSelect.value; 
+            const calculatedCoordenador = coordenadorAutoInput.value;
+
+            // Coleta dos dados do formulário
+            const vagaData = {
+                vaga_role: vagaRoleSelect.value,
+                franquia: selectedFranquia, 
+                coordenador: calculatedCoordenador, 
+                orcados: parseInt(document.getElementById('orcados').value, 10),
+                ativos: parseInt(document.getElementById('ativos').value, 10),
+                qtd_vagas: parseInt(document.getElementById('qtd-vagas').value, 10),
+            };
+
+            // Validação mínima
+            if (!vagaData.vaga_role || !vagaData.franquia) {
+                console.error("Por favor, selecione o Cargo e a Loja.");
+                return;
+            }
+
+            saveVaga(vagaData, id);
+        });
+
+        // Listener de Eventos de Botões (Editar/Excluir)
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('.edit-btn')) {
+                const vagaDataAttr = e.target.getAttribute('data-vaga');
+                let vaga = null;
+
+                if (vagaDataAttr) { 
+                    try {
+                        // O JSON.parse é seguro aqui porque os dados vêm do Firestore via onSnapshot.
+                        vaga = JSON.parse(vagaDataAttr); 
+                        // O onSnapshot não garante a serialização de Timestamp, então removemos
+                        // a chave createdAt antes de passar para openModal se ela existir.
+                        if(vaga.createdAt && vaga.createdAt.seconds) {
+                            delete vaga.createdAt;
+                        }
+                    } catch (error) {
+                        console.error("Erro ao fazer parse do JSON da vaga:", error);
+                        return;
+                    }
+                } 
+                
+                if (vaga) {
+                    openModal(vaga);
+                } else {
+                    console.error("Dados da vaga para edição não encontrados.");
+                }
+            }
+            
+            if (e.target.matches('.delete-btn')) {
+                const id = e.target.getAttribute('data-id');
+                if (id) {
+                    openConfirmModal(id);
+                }
+            }
+        });
+
+        // Listeners de Abertura/Fechamento do Modal
+        document.getElementById('open-modal-btn').addEventListener('click', () => openModal());
+        document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('cancel-form-btn').addEventListener('click', closeModal);
+        
+        // Listeners do Modal de Confirmação
+        document.getElementById('cancel-delete-btn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (currentVagaIdToDelete) {
+                deleteVaga(currentVagaIdToDelete);
+            }
+        });
+
+        // Inicia o aplicativo e define a aba padrão
+        window.onload = () => {
+            initializeFirebase();
+            switchTab('overview');
+        }
+    </script>
+
+</body>
+</html>
